@@ -60,6 +60,8 @@ encoder.write_mesg({
 
 lines=0
 # Process CSV lines
+earliest=datetime(2100,1,1)
+latest=datetime(1000,1,1)
 for _, row in df.iterrows():
     try:
         data=process_row(row,gender)
@@ -76,6 +78,10 @@ for _, row in df.iterrows():
             'bmi': data['bmi'],
             'physique_rating': data['physique_rating'],
         })
+        if data['timestamp'] > latest:
+            latest = data['timestamp']
+        if data['timestamp'] < earliest:
+            earliest = data['timestamp']
         lines=lines+1
         
     except Exception as e:
@@ -87,4 +93,5 @@ with open(output_file, 'wb') as f:
     f.write(uint8_array)
 
 print(f"{lines} lines processed from CSV file...")
+print(f"Earliest timestamp: {earliest}, Latest timestamp: {latest},")
 print(f"FIT file written as '{output_file}'")
